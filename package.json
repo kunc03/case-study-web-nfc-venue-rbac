@@ -1,0 +1,18 @@
+{
+  "name": "case-study-web-nfc-venue-rbac",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Clean-room architecture case study and reference implementation for a 27-permission RBAC policy engine, Web NFC table check-in, rotation/scoring invariants, and offline outbox sync.",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  },
+  "engines": {
+    "node": ">=22.6.0"
+  }
+}
