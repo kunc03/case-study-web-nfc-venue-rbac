@@ -8,7 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "dev:server": "node --experimental-strip-types server/index.ts",
     "dev:client": "vite --port 5176",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-api.mjs",
     "start": "node --experimental-strip-types server/index.ts",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
