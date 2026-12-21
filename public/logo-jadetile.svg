@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="48" viewBox="0 0 248 48" fill="none">
+  <rect x="3" y="3" width="42" height="42" rx="11" fill="#064E3B"/>
+  <rect x="13" y="10" width="22" height="28" rx="4" fill="#ECFDF5"/>
+  <circle cx="24" cy="24" r="5" fill="#059669"/>
+  <text x="54" y="23" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#0F172A">JadeTile</text>
+  <text x="128" y="23" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#059669">CLUB</text>
+  <text x="54" y="37" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#64748B">Web NFC &amp; 27-Perm Venue RBAC</text>
+</svg>

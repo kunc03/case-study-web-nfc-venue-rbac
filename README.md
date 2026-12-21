@@ -1,93 +1,39 @@
-# Real-Time Venue Session, Web NFC Check-In & 27-Permission RBAC
+# JadeTile Club Suite — Web NFC Check-In, 27-Permission RBAC & Offline Venue PWA
 
-> **Architecture Case Study & Clean-Room Reference Implementation**  
-> **NDA Notice:** This repository contains a clean-room reference implementation and architectural documentation written from scratch to illustrate patterns for physical Web NFC check-in, table rotation invariants, offline-resilient PWA mutation queues, and fine-grained RBAC. No proprietary client code, security rules, or venue data are included.
-
----
-
-## Context & Engineering Problem
-
-Physical hospitality and tournament venues face unreliable Wi-Fi, rapid player turnover across tables, and strict operational roles:
-- **Hardware-assisted check-in:** Staff tap physical NFC member cards via the browser **Web NFC API** to seat players quickly without manual typing errors.
-- **Unified authorization across layers:** Frontend navigation, real-time document listeners, and serverless mutations must enforce an identical **27-permission RBAC matrix** across venue staff, scorekeepers, cashiers, and guests.
-- **Offline resilience & scoring integrity:** When venue Wi-Fi fluctuates, score submissions must queue deterministically in **IndexedDB** without losing causal order or duplicating mutations, while every recorded table round obeys strict zero-sum accounting invariants.
+> **Production Architecture Case Study & Runnable Local Full-Stack Demo**  
+> **NDA Notice:** All client venue brands, member identities, cloud project credentials, and security rules have been stripped and anonymized under **JadeTile Club Suite** (`venue.jadetile-demo.example`), backed by a **local synthetic Node dummy backend**.
 
 ---
 
-## Reference System Architecture
+## Core Engineering Highlights
 
-```mermaid
-flowchart LR
-  subgraph ClientPWA["Venue Tablet PWA (Nuxt 4 + Vue 3 + Pinia)"]
-    NFC["Web NFC Card Reader"]
-    RBAC_UI["27-Permission UI Guard"]
-    ENG["Table Rotation & Zero-Sum Validator"]
-    OUTBOX["IndexedDB Offline Outbox"]
-  end
-
-  subgraph RealtimeCloud["Real-Time Sync & Serverless Validation"]
-    RULES["Document Security Rules (RBAC)"]
-    FN["Serverless Function (Atomic Commit)"]
-    STREAM["Realtime Snapshot Stream"]
-    BOARD["Public Live Leaderboard"]
-  end
-
-  NFC --> ENG
-  RBAC_UI --> ENG
-  ENG -->|"Offline / Online Queue"| OUTBOX
-  OUTBOX -->|"Idempotent Replay"| FN
-  FN --> RULES
-  RULES --> STREAM
-  STREAM --> BOARD
-```
+1. **Hardware Web NFC Check-In & Debounce (`src/tableRotationEngine.ts` + `client/components/TablesNfcTab.vue`):**  
+   - Normalizes raw hex card UIDs and NDEF member URL/text payloads (`parseNfcCheckInPayload`), enforcing a `1,500ms` duplicate-tap hardware debounce window.
+2. **Unified 27-Permission Venue RBAC (`src/rbacMatrix.ts` + `client/components/RbacMatrixTab.vue`):**  
+   - Single-source-of-truth policy evaluator across all **27 unique permissions** (`owner`, `manager`, `floor_staff`, `scorekeeper`, `cashier`, `player_guest`) plus strict venue-scoping isolation (`venue-shibuya` vs cross-venue `venue-osaka`).
+3. **4-Seat Felt Table & Zero-Sum Scoring + Offline Outbox Replay (`src/offlineOutboxQueue.ts`):**  
+   - Top-down 4-seat East/South/West/North wind rotation table card with strict zero-sum delta enforcement, paired with an offline queue toggle (`Wi-Fi Online / Offline`) that buffers outbox mutations with FIFO causal ordering, `mutationId` deduplication, and exponential retry backoff.
 
 ---
 
-## Offline Outbox & Sync Flow
+## Quick Start & Verification
 
-```mermaid
-sequenceDiagram
-  participant Staff as Table Tablet
-  participant Outbox as OfflineOutboxQueue
-  participant Server as Cloud Commit Endpoint
-
-  Staff->>Outbox: Enqueue score mutation (mutationId, tableId, seq)
-  alt Network offline
-    Outbox-->>Staff: Queued locally (pending count +1)
-  else Network restored
-    Outbox->>Server: Drain mutations in causal sequence order
-    alt Transient error
-      Outbox->>Outbox: Schedule exponential backoff retry
-    else Committed or duplicate mutationId
-      Outbox->>Outbox: Mark synced & remove from pending queue
-    end
-  end
-```
-
----
-
-## Repository Structure
-
-```text
-├── README.md
-├── package.json
-├── tsconfig.json
-└── src/
-    ├── types.ts               # Venue roles, 27 permissions, NFC payloads, table & queue types
-    ├── rbacMatrix.ts          # Single-source-of-truth 27-permission policy evaluator
-    ├── tableRotationEngine.ts # Web NFC parser, 4-seat rotation, zero-sum score validation
-    └── offlineOutboxQueue.ts  # Idempotent FIFO-per-table offline sync & retry queue
-└── tests/
-    └── venue.test.ts          # Unit tests covering RBAC, rotation, NFC & offline replay
-```
-
----
-
-## Running Verification Locally
-
-Requires **Node.js >= 22.6**:
+Requires **Node.js >= 22.6** and **pnpm** (or npm):
 
 ```bash
+# 1. Install dependencies
+pnpm install
+
+# 2. Run domain unit tests & Node dummy backend integration suite
 npm test
+
+# 3. Run TypeScript check across src/, server/, client/
 npm run typecheck
+
+# 4. Build Vue 3 production bundle & start combined local server
+pnpm build
+npm start
+
+# Or launch hot-reload Vue UI (:5176) + Node dummy backend (:4300):
+pnpm dev
 ```

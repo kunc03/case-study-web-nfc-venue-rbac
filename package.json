@@ -3,14 +3,27 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Clean-room architecture case study and reference implementation for a 27-permission RBAC policy engine, Web NFC table check-in, rotation/scoring invariants, and offline outbox sync.",
+  "description": "JadeTile Club Suite — Web NFC Venue Check-In, 4-Seat Table Rotation & Zero-Sum Scoring, 27-Permission RBAC Engine, and Offline Outbox Sync with Local Dummy Backend.",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "node --experimental-strip-types server/index.ts",
+    "dev:client": "vite --port 5176",
+    "build": "vite build",
+    "start": "node --experimental-strip-types server/index.ts",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
+  "dependencies": {
+    "lucide-vue-next": "^0.475.0",
+    "vue": "^3.5.13"
+  },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "typescript": "^5.8.0"
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/node": "^22.14.0",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   },
   "engines": {
     "node": ">=22.6.0"

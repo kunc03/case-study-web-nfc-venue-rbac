@@ -1,8 +1,8 @@
 node_modules/
 dist/
-.nuxt/
-.output/
+.vercel
 .env
 .env.*
+!.env.example
 *.log
 .DS_Store

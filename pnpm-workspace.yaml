@@ -1,0 +1,4 @@
+shamefullyHoist: true
+allowBuilds:
+  esbuild: true
+  "@tailwindcss/oxide": true
